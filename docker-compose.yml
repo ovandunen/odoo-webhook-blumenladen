@@ -3,25 +3,16 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_DB: blumenladen
       POSTGRES_USER: odoo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - db-data:/var/lib/postgresql/data
     networks:
       - odoo-net
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U odoo -d blumenladen"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   odoo:
     image: odoo:19.0
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     ports:
       - "8069:8069"
       - "8072:8072"   # live chat / longpolling
@@ -29,13 +20,14 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_PASSWOR: ${MASTER_ADMIN_PASSWORD}
+      LIST_DB: True
     volumes:
       - odoo-data:/var/lib/odoo
-      - ./config:/etc/odoo
+      - ./config/odoo.conf:/etc/odoo/odoo.conf
       - ./addons:/mnt/extra-addons
     networks:
       - odoo-net
-    command: -- --config /etc/odoo/odoo.conf
 
 volumes:
   db-data:
